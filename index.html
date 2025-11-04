@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Programa Contabilizador</title>
+  <style>
+    
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(53, 198, 251, 0.47);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(41, 216, 228, 0.427);
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .section {
+      flex: 1;
+      min-width: 300px;
+      
+      padding: 20px;
+      border-radius: 12px;
+      backdrop-filter: blur(5px);
+    }
+
+    h2 {
+      text-align: center;
+      border-bottom: 2px solid rgba(255,255,255,0.3);
+      padding-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background: rgba(255,255,255,0.2);
+      border-radius: 6px;
+    }
+
+    input[type="number"] {
+      width: 70px;
+      padding: 5px;
+      border: none;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .total {
+      margin-top: 15px;
+      text-align: right;
+      font-weight: bold;
+      font-size: 1.1em;
+      border-top: 2px solid rgba(255,255,255,0.3);
+      padding-top: 10px;
+    }
+
+    .total-general {
+      width: 100%;
+      text-align: center;
+      font-size: 1.3em;
+      margin-top: 20px;
+      background: rgba(94, 97, 238, 0.3);
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  
+
+  <div class="container">
+     
+    <div class="section" id="monedas">
+      <h2> Contador de Monedas</h2>
+      <table>
+        <tr><th>Valor</th><th>Cantidad</th><th>Total</th></tr>
+        <tr><td>$1</td><td><input type="number" min="0" placeholder="0" data-valor="1"></td><td class="resultado" >0</td></tr>
+        <tr><td>$2</td><td><input type="number" min="0" placeholder="0"data-valor="2"></td><td class="resultado">0</td></tr>
+        <tr><td>$5</td><td><input type="number" min="0" placeholder="0" data-valor="5"></td><td class="resultado">0</td></tr>
+        <tr><td>$10</td><td><input type="number" min="0" placeholder="0" data-valor="10"></td><td class="resultado">0</td></tr>
+        <tr><td>$20</td><td><input type="number" min="0" placeholder="0" data-valor="20"></td><td class="resultado">0</td></tr>
+      </table>
+      <div class="total">Total Monedas: $<span id="totalMonedas">0</span></div>
+    </div>
+
+    <div class="section" id="billetes">
+      <h2> Contador de Billetes</h2>
+      <table>
+        <tr><th>Valor</th><th>Cantidad</th><th>Total</th></tr>
+        <tr><td>$20</td><td><input type="number" min="0" placeholder="0" data-valor="20"></td><td class="resultado">0</td></tr>
+        <tr><td>$50</td><td><input type="number" min="0" placeholder="0" data-valor="50"></td><td class="resultado">0</td></tr>
+        <tr><td>$100</td><td><input type="number" min="0" placeholder="0" data-valor="100"></td><td class="resultado">0</td></tr>
+        <tr><td>$200</td><td><input type="number" min="0" placeholder="0" data-valor="200"></td><td class="resultado">0</td></tr>
+        <tr><td>$500</td><td><input type="number" min="0" placeholder="0" data-valor="500"></td><td class="resultado">0</td></tr>
+        <tr><td>$1000</td><td><input type="number" min="0" placeholder="0" data-valor="1000"></td><td class="resultado">0</td></tr>
+      </table>
+      <div class="total">Total Billetes: $<span id="totalBilletes">0</span></div>
+    </div>
+
+    
+    <div class="total-general">
+       TOTAL GENERAL: $<span id="totalGeneral">0</span>
+    </div>
+  </div>
+
+  <script>
+    function actualizarTotales(seccionId, totalId) {
+      const seccion = document.getElementById(seccionId);
+      const inputs = seccion.querySelectorAll('input[type="number"]');
+      let total = 0;
+
+      inputs.forEach((input, index) => {
+        const valor = parseFloat(input.dataset.valor);
+        const cantidad = parseInt(input.value) || 0;
+        const subtotal = valor * cantidad;
+        seccion.querySelectorAll('.resultado')[index].textContent = subtotal.toLocaleString();
+        total += subtotal;
+      });
+
+      document.getElementById(totalId).textContent = total.toLocaleString();
+      actualizarTotalGeneral();
+    }
+
+    function actualizarTotalGeneral() {
+      const totalMonedas = parseFloat(document.getElementById("totalMonedas").textContent.replace(/,/g, "")) || 0;
+      const totalBilletes = parseFloat(document.getElementById("totalBilletes").textContent.replace(/,/g, "")) || 0;
+      const total = totalMonedas + totalBilletes;
+      document.getElementById("totalGeneral").textContent = total.toLocaleString();
+    }
+
+    document.querySelectorAll('input[type="number"]').forEach(input => {
+      input.addEventListener('input', () => {
+        if (input.closest('#monedas')) actualizarTotales('monedas', 'totalMonedas');
+        else actualizarTotales('billetes', 'totalBilletes');
+      });
+    });
+  </script>
+</body>
+</html>
